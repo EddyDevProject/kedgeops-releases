@@ -24,6 +24,8 @@ Release signing key (Ed25519, also in `release-key.pub`):
 
     ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHDp5Xpa7baQ7vjK1wOJ7LeQAUYNyaBeaeTV3cLlffsT
 
+**Next:** read the [user guide](GUIDE.md) to set up the server, enrol the agents and use the console.
+
 ## Notes
 
 - The software sends no data to its author; it talks only to your own server and the notification

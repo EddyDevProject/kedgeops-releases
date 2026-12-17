@@ -1,0 +1,207 @@
+# KedgeOps user guide
+
+KedgeOps has two parts:
+
+- the **server** (control plane): one machine that keeps the history, serves the web console and sends
+  notifications;
+- the **agent**: runs on every Linux machine you want to protect and reports to the server.
+
+The agent watches for configuration drift (listening ports, firewall rules, SSH keys, important files) and,
+optionally, for data leaving the machine (egress). It never changes anything on its own except that, in
+**PROTECT** mode, it slows down suspicious outbound traffic to 10 KB/s until you decide what to do.
+
+KedgeOps does not use AI: every decision follows fixed rules. It sends nothing to its author.
+
+## Requirements
+
+- Linux x86_64 with systemd: Ubuntu 22.04+ or Debian 12+.
+- Root access on every machine.
+- Egress control needs a kernel with eBPF and BTF, and does not work inside unprivileged containers (LXC).
+  Drift detection works everywhere.
+- The agents must reach the server on TCP port 8443.
+
+## 1. Install the files
+
+On the server and on every machine to protect:
+
+    curl -fsSL https://github.com/EddyDevProject/kedgeops-releases/releases/latest/download/install.sh | sudo sh
+
+This verifies the signature and installs the programs and systemd units. It does not start anything.
+
+## 2. Set up the server
+
+Pick the machine that will run the server. Choose two secrets of at least 12 characters:
+
+- the **passphrase** protects the server keys. Keep it in your password manager: without it the server cannot
+  start;
+- the **operator password** is what you type to sign in to the console.
+
+Run as root, replacing the names with the DNS name and/or IP address that agents and operators will use:
+
+    export PASSPHRASE='choose-a-long-passphrase'
+    export ADMIN_PASSWORD='choose-the-console-password'
+    install -d -m 700 -o kedgeops-server -g kedgeops-server /var/lib/kedgeops-server
+    install -d -m 700 /etc/kedgeops-server
+    printf '%s' "$PASSPHRASE" > /etc/kedgeops-server/passphrase && chmod 600 /etc/kedgeops-server/passphrase
+    runuser -u kedgeops-server -- env KEDGEOPS_KEY_PASSPHRASE="$PASSPHRASE" KEDGEOPS_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
+        kedgeops-server init -data /var/lib/kedgeops-server -names kedgeops.example.org,192.0.2.10
+    systemctl enable --now kedgeops-server
+
+Then clear the variables (`unset PASSPHRASE ADMIN_PASSWORD`) and open `https://<server>:8443` in a browser.
+The server uses its own certificate authority, so the browser will warn about the certificate; the CA file is
+`/var/lib/kedgeops-server/ca.pem` if you want to import it.
+
+Always run `kedgeops-server` commands as the service user, as shown (`runuser -u kedgeops-server -- ...`).
+
+Open TCP port 8443 to the agents and to the people who use the console, and to nobody else.
+
+## 3. Enrol an agent
+
+On the server, create a one-time enrolment token (valid for 24 hours):
+
+    runuser -u kedgeops-server -- kedgeops-server token -data /var/lib/kedgeops-server
+
+On the machine to protect, as root, set the server address in `/etc/kedgeops/kedgeops.yaml`
+(`server.url`, for example `https://kedgeops.example.org:8443`), then:
+
+    systemctl enable kedgeops-agent
+    KEDGEOPS_TOKEN='<the token>' kedgeops-agent init
+    systemctl start kedgeops-agent
+
+Run `enable` **before** `init`, as shown. Doing it afterwards changes a watched directory and raises an alert.
+
+`init` records the current state of the machine as its **baseline**: ports, firewall, SSH keys and files as
+they are now. Make sure the machine is in the state you consider correct before you enrol it. The host appears
+in the console within a minute.
+
+`kedgeops-agent check` validates the configuration. Which files are watched, the check interval and the egress
+limits are in `/etc/kedgeops/kedgeops.yaml`, with comments.
+
+## 4. Using the console
+
+**Fleet** lists every host with its status:
+
+| Status | Meaning |
+| --- | --- |
+| IN SYNC | nothing differs from the baseline |
+| MINOR DRIFT / DRIFT | something differs: see *Incidents* |
+| BRAKED | outbound traffic is being slowed down |
+| OFFLINE | the agent has not been heard from recently |
+
+**Incidents** lists what the agents found, most serious first (CRITICAL, HIGH, MEDIUM, LOW), with the score and
+the probable cause when KedgeOps can link two events (for example a new SSH key followed by unusual traffic).
+For each open incident you decide:
+
+- **Approve into baseline**: the change is legitimate (you installed it). It becomes part of the baseline.
+  For the firewall, the whole ruleset is approved.
+- **Close without approving**: you have seen it and will leave it; it will not be reported again.
+- For braked traffic: **Release brake** (the destination is allowed again, with a fresh allowance),
+  **Block IP (DROP)** (cut it completely) or **Approve & Whitelist** (the destination is normal, allow it).
+
+A brake never expires by itself: a person has to decide.
+
+**Host page** shows the baseline (ports, SSH keys, firewall, watched files), the egress whitelist and the
+active brakes.
+
+### Egress: LEARNING and PROTECT
+
+Every host starts in **LEARNING**: the agent observes which programs talk to which destinations and only
+raises alerts. After a few days (7 by default), open the host, *Egress whitelist*, **review the list** and
+untick anything you do not recognise, then press *Approve selected and enable PROTECT*.
+
+In **PROTECT**, traffic to approved destinations flows normally. Traffic to unknown destinations has a small
+allowance; beyond it, the flow is slowed to 10 KB/s and an incident appears. Backup tools (restic, borg, rsync,
+pg_dump) are only reported, never slowed: edit `alert_only_processes` in the configuration to add your own.
+Remote administration (Tailscale, DNS, the gateway and SSH replies) is never slowed, so you cannot lock
+yourself out.
+
+You can go back to LEARNING at any time from the host page.
+
+### Updates and reboots
+
+- After `apt upgrade`, changes to files that belong to a package are recognised and ranked lower. Changes to
+  `sudoers`, `passwd`, `shadow`, SSH keys and public ports are never lowered.
+- For 3 minutes after a boot the agent holds differences back, because services are still starting.
+  Whatever still differs afterwards is reported.
+- Brakes survive a reboot: they are applied again as soon as the agent starts.
+
+## 5. Notifications
+
+*Notifications* in the console lets you add up to 20 channels: **Telegram**, **webhook** (JSON, or plain
+text for Slack, Mattermost and Discord) and **email** (SMTP). For each channel you choose the minimum severity,
+the alert types (drift, outbound traffic, host unreachable) and the hosts.
+
+- Use *Send test* after creating a channel.
+- Only new incidents are sent. Alerts that arrive close together are grouped into one message, at most one every 30 seconds per
+  channel.
+- Secrets (bot token, webhook URL, SMTP password) are stored encrypted and never shown again. A signed webhook
+  carries `X-KedgeOps-Signature: sha256=HMAC(secret, timestamp + "." + body)` and `X-KedgeOps-Timestamp`.
+- **Host unreachable**: choose that type to be told when an agent has been silent for longer than a threshold
+  (default 5 minutes) and when it returns. Set the threshold on the same page.
+- Alert text contains host names and file paths and leaves your network: choose channels you trust. If you
+  change the server passphrase, re-enter the channel secrets.
+
+Set the **Console address** on that page if you want each alert to contain a link.
+
+## 6. Maintenance
+
+**Certificates.** Agent certificates last one year and renew themselves 30 days before expiry. An agent that
+stayed off for more than a year must be enrolled again. The server certificate is replaced with
+`runuser -u kedgeops-server -- kedgeops-server renew-cert -data /var/lib/kedgeops-server`; the running server
+picks it up without a restart, and agents are not affected. The server logs a warning in the last 30 days.
+
+**Remove a host.**
+
+    runuser -u kedgeops-server -- kedgeops-server hosts  -data /var/lib/kedgeops-server
+    runuser -u kedgeops-server -- kedgeops-server revoke -data /var/lib/kedgeops-server <id or hostname>
+
+The server stops accepting that host and hides it from the console; its history stays. A brake already applied
+on that host stays until its agent is stopped or removed.
+
+**Back up** `/var/lib/kedgeops-server` (stop the server or copy the database with SQLite's backup tool) and the
+passphrase. Without the passphrase the backup cannot be used.
+
+**Useful agent commands** (as root):
+
+    kedgeops-agent diff             # what differs from the baseline now (exit status 2 if anything)
+    kedgeops-agent egress list      # mode, braked flows, learned destinations
+    kedgeops-agent egress release <id>
+
+**Logs:** `journalctl -u kedgeops-server` and `journalctl -u kedgeops-agent`.
+
+**Upgrade:** run the install command again. It replaces the programs and keeps your configuration and data.
+Then `systemctl restart kedgeops-server` (or `kedgeops-agent`). Back up first.
+
+## 7. Uninstall
+
+On an agent:
+
+    systemctl disable --now kedgeops-agent
+    rm -f /etc/systemd/system/kedgeops-agent.service /usr/local/bin/kedgeops-agent
+    rm -rf /etc/kedgeops /var/lib/kedgeops
+    nft delete table inet kedgeops 2>/dev/null
+
+On the server:
+
+    systemctl disable --now kedgeops-server
+    rm -f /etc/systemd/system/kedgeops-server.service /usr/local/bin/kedgeops-server /usr/local/bin/kedgeops
+    rm -rf /var/lib/kedgeops-server /etc/kedgeops-server /etc/sysusers.d/kedgeops-server.conf
+    userdel kedgeops-server
+    systemctl daemon-reload
+
+Revoke the host in the console first if the server will stay in use.
+
+## Limits you should know about
+
+- KedgeOps reduces the damage of an exfiltration but cannot prevent every leak: the first megabytes of a new
+  flow can leave before the brake takes hold (5 to 20 MB in our tests on a 1 Gbit/s link).
+- It does not look inside encrypted traffic and does not scan for malware: it reports what *changed* and where
+  data *goes*.
+- It is a security aid, not a guarantee (see the licence).
+- Supported: Linux x86_64, Ubuntu 22.04+ and Debian 12+. Kernel 5.15 has not been tested; newer kernels have.
+- The server is a single instance, with an embedded database, meant for up to around 100 hosts.
+
+## Getting help
+
+Open an issue on this repository, without secrets, passphrases or tokens in it. Say which version you run
+(`kedgeops-agent version`) and include the relevant lines of `journalctl`.
