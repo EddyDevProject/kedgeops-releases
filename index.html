@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KedgeOps · Deterministic security for Linux servers</title>
+<meta name="description" content="KedgeOps detects configuration drift, brakes data leaving your Linux servers, and gives you one console. No AI, no guesswork: the same input gives the same answer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f19'/%3E%3Cpath d='M22 14v36M22 33l20-19M26 31l16 19' fill='none' stroke='%23e5e7eb' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='17' r='5' fill='%2310b981'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0f19;--card:#111827;--line:#1f2937;--ink:#e5e7eb;--dim:#94a3b8;--ok:#10b981}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--ok);text-decoration:none}a:hover{text-decoration:underline}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:60rem;margin:0 auto;padding:0 1.25rem}
+nav{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 0}
+.brand{display:flex;align-items:center;gap:.65rem;color:var(--ink);font:700 .95rem ui-monospace,Menlo,monospace;letter-spacing:.22em}
+.brand:hover{text-decoration:none}
+nav ul{display:flex;gap:1.4rem;list-style:none;margin:0;padding:0;font-size:.92rem}
+nav ul a{color:var(--dim)}nav ul a:hover{color:var(--ink);text-decoration:none}
+.hero{padding:4.5rem 0 3.5rem;text-align:center;background:radial-gradient(40rem 18rem at 50% 0,rgba(16,185,129,.13),transparent 70%)}
+.hero svg{width:88px;height:88px;filter:drop-shadow(0 0 22px rgba(16,185,129,.25))}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.12;margin:1.4rem 0 .9rem;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--ok)}
+.lead{max-width:38rem;margin:0 auto 2rem;color:var(--dim);font-size:1.1rem}
+.btns{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:.65rem 1.25rem;border:1px solid var(--line);border-radius:.5rem;color:var(--ink);font-weight:600;font-size:.95rem}
+.btn:hover{text-decoration:none;border-color:var(--ok)}
+.btn.primary{background:var(--ok);border-color:var(--ok);color:#04130d}
+.btn.primary:hover{filter:brightness(1.08)}
+.pill{display:inline-block;margin-top:1.6rem;padding:.2rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--dim);font-size:.82rem}
+.pill b{color:var(--ok);font-weight:600}
+section{padding:3rem 0;border-top:1px solid var(--line)}
+h2{font-size:1.5rem;margin:0 0 .4rem;letter-spacing:-.01em}
+.sub{color:var(--dim);margin:0 0 1.8rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1.25rem}
+.card h3{margin:.1rem 0 .4rem;font-size:1.02rem}
+.card p{margin:0;color:var(--dim);font-size:.94rem}
+.dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--ok);margin-right:.5rem;box-shadow:0 0 10px var(--ok)}
+pre{background:#080b13;border:1px solid var(--line);border-radius:.6rem;padding:1rem 1.1rem;overflow-x:auto;font-size:.85rem;line-height:1.55;margin:.6rem 0 1rem}
+.note{color:var(--dim);font-size:.9rem}
+.fp{font-family:ui-monospace,Menlo,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:.4rem;padding:.1rem .45rem;font-size:.88rem;word-spacing:.35em}
+.log{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.log>li{position:relative;padding:0 0 1.7rem 1.5rem}
+.log>li::before{content:"";position:absolute;left:-.42rem;top:.5rem;width:.7rem;height:.7rem;border-radius:50%;background:var(--bg);border:2px solid var(--dim)}
+.log>li:first-child::before{border-color:var(--ok);background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.log h3{margin:0;font-size:1.05rem;display:flex;gap:.75rem;align-items:baseline;flex-wrap:wrap}
+.log time{color:var(--dim);font-size:.85rem;font-weight:400}
+.log ul{margin:.4rem 0 0;padding-left:1.1rem;color:var(--dim);font-size:.94rem}
+.log ul li{margin:.15rem 0}
+.tag{font-size:.7rem;padding:.05rem .5rem;border:1px solid var(--ok);border-radius:999px;color:var(--ok);font-weight:600;letter-spacing:.05em}
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--dim);font-size:.88rem;display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:36rem){nav ul{gap:.9rem}.hero{padding-top:3rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#top" aria-label="KedgeOps">
+      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#111827" stroke="#1f2937" stroke-width="2"/><path d="M22 14v36M22 33l20-19M26 31l16 19" fill="none" stroke="#e5e7eb" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="17" r="5" fill="#10b981"/></svg>
+      KEDGEOPS
+    </a>
+    <ul><li><a href="#install">Install</a></li><li><a href="#changelog">Changelog</a></li><li><a href="https://github.com/EddyDevProject/kedgeops-releases/blob/main/GUIDE.md">Guide</a></li></ul>
+  </nav>
+
+  <header class="hero" id="top">
+    <svg viewBox="0 0 64 64" role="img" aria-label="KedgeOps logo"><rect width="64" height="64" rx="14" fill="#111827" stroke="#1f2937" stroke-width="1.5"/><path d="M22 14v36M22 33l20-19M26 31l16 19" fill="none" stroke="#e5e7eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="17" r="4.6" fill="#10b981"/></svg>
+    <h1>Security that <em>never guesses</em>.</h1>
+    <p class="lead">KedgeOps watches your Linux servers for configuration drift, brakes data leaving them, and gives you one console. The same input always gives the same answer. No AI, no cloud, nothing sent to us.</p>
+    <div class="btns">
+      <a class="btn primary" href="#install">Install</a>
+      <a class="btn" href="https://github.com/EddyDevProject/kedgeops-releases/releases/latest">Download latest</a>
+    </div>
+    <span class="pill">Latest <b>v0.1.5</b> · Debian 12+ and Ubuntu 22.04+ · x86_64 · systemd</span>
+  </header>
+
+  <section id="what">
+    <h2>What it does</h2>
+    <p class="sub">Three jobs, done the same way every time.</p>
+    <div class="grid">
+      <div class="card"><h3><span class="dot"></span>Drift</h3><p>Learns what is normal on a host: listening ports, SSH keys, sudoers, firewall rules, key files. Tells you the moment something changes, and which package upgrade explains it.</p></div>
+      <div class="card"><h3><span class="dot"></span>Egress guard</h3><p>Sees which program sends data where. Learns first, then in protect mode brakes a surge to 10&nbsp;KB/s within a fraction of a second, until a person decides.</p></div>
+      <div class="card"><h3><span class="dot"></span>One console</h3><p>Fleet, incidents, approve or release in one click. Signed commands, mutual TLS, a second sign-in factor, and alerts to Telegram, webhook or email.</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p class="sub">On Debian or Ubuntu, add the signed apt repository once. After that, <code>apt</code> installs and updates KedgeOps.</p>
+<pre>sudo curl -fsSL https://raw.githubusercontent.com/EddyDevProject/kedgeops-releases/gh-pages/kedgeops.gpg \
+    -o /usr/share/keyrings/kedgeops.gpg
+gpg --show-keys /usr/share/keyrings/kedgeops.gpg   # must show the fingerprint below
+sudo tee /etc/apt/sources.list.d/kedgeops.sources &lt;&lt;'EOF'
+Types: deb
+URIs: https://raw.githubusercontent.com/EddyDevProject/kedgeops-releases/gh-pages
+Suites: stable
+Components: main
+Signed-By: /usr/share/keyrings/kedgeops.gpg
+EOF
+sudo apt update
+sudo apt install kedgeops-server    # on the server
+sudo apt install kedgeops-agent     # on every machine to protect</pre>
+    <p>Signing key fingerprint: <span class="fp">DCB3 ECC5 0668 AE44 9F7F 6D25 8C88 D38D 4D0B F6C9</span></p>
+    <p class="note">Compare it with the output of <code>gpg --show-keys</code> before you trust the repository. apt refuses any index or package not signed by this key. The <a href="https://github.com/EddyDevProject/kedgeops-releases/blob/main/GUIDE.md">user guide</a> covers the server setup, enrolling agents, the console, notifications, backup and restore.</p>
+  </section>
+
+  <section id="changelog">
+    <h2>Changelog</h2>
+    <p class="sub">What changed in each release.</p>
+    <ol class="log">
+      <li>
+        <h3>v0.1.5 <span class="tag">LATEST</span><time datetime="2026-12-17">17 Dec 2026</time></h3>
+        <ul>
+          <li>Second sign-in factor for the console: a 6-digit code from an authenticator app, plus eight one-time recovery codes.</li>
+          <li>If the server passphrase changes while it is on, the console refuses to sign in instead of falling back to the password alone.</li>
+          <li>New command <code>kedgeops-server 2fa-off</code> for a lost phone.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>v0.1.4<time datetime="2026-12-17">17 Dec 2026</time></h3>
+        <ul><li>Fix: a backup written inside the data directory no longer tries to include itself.</li></ul>
+      </li>
+      <li>
+        <h3>v0.1.3<time datetime="2026-12-17">17 Dec 2026</time></h3>
+        <ul>
+          <li>Change the operator password from the console, or from the server with <code>kedgeops-server passwd</code>. Open sessions end at once.</li>
+          <li><code>kedgeops-server backup</code> and <code>restore</code>, with integrity checks.</li>
+          <li>Old data is cleaned up automatically: closed incidents after a year, finished commands and delivered agent events after 30 days.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>v0.1.2<time datetime="2026-12-17">17 Dec 2026</time></h3>
+        <ul><li>Debian packages for the agent and the server, and a signed apt repository.</li></ul>
+      </li>
+      <li>
+        <h3>v0.1.1<time datetime="2026-12-17">17 Dec 2026</time></h3>
+        <ul><li>All text in the software is in English. Customer guide added.</li></ul>
+      </li>
+      <li>
+        <h3>v0.1.0<time datetime="2026-12-17">17 Dec 2026</time></h3>
+        <ul>
+          <li>First public release: drift detection, egress guard with automatic brake, embedded console.</li>
+          <li>Notifications to Telegram, webhook and email; alerts when a host goes silent.</li>
+          <li>Server service, certificate renewal and host revocation; package upgrades explained in alerts.</li>
+        </ul>
+      </li>
+    </ol>
+  </section>
+
+  <footer>
+    <span>© KedgeOps. Proprietary software, free to download. The eBPF program is GPL-2.0 (required by the Linux kernel).</span>
+    <span><a href="https://github.com/EddyDevProject/kedgeops-releases/releases">Releases</a> · <a href="https://github.com/EddyDevProject/kedgeops-releases/blob/main/LICENSE">License</a></span>
+  </footer>
+</div>
+</body>
+</html>
