@@ -22,11 +22,27 @@ KedgeOps does not use AI: every decision follows fixed rules. It sends nothing t
 
 ## 1. Install the files
 
-On the server and on every machine to protect:
+**Debian and Ubuntu packages (recommended).** Download the packages from the
+[latest release](https://github.com/EddyDevProject/kedgeops-releases/releases/latest) and install them with
+apt, which also pulls in the dependencies:
+
+    # on the server
+    sudo apt install ./kedgeops-server_<version>_amd64.deb
+    # on every machine to protect
+    sudo apt install ./kedgeops-agent_<version>_amd64.deb
+
+To check the download first, also fetch `SHA256SUMS` and `SHA256SUMS.sig` and follow the verification steps in
+the [README](README.md). The packages install the programs, the systemd services (disabled until you enable
+them), the service user and, for the agent, the configuration file `/etc/kedgeops/kedgeops.yaml`. A package
+upgrade keeps your changes to that file. Use `sudo apt remove` to remove the programs and keep data, and
+`sudo apt purge` to remove everything (see *Uninstall*).
+
+**Other Linux systems with systemd.** The installer script does the same without apt:
 
     curl -fsSL https://github.com/EddyDevProject/kedgeops-releases/releases/latest/download/install.sh | sudo sh
 
-This verifies the signature and installs the programs and systemd units. It does not start anything.
+Neither method starts anything: the services are enabled in the steps below. If you used the packages, the
+directories created in step 2 already exist, so those commands are harmless.
 
 ## 2. Set up the server
 
@@ -173,12 +189,25 @@ passphrase. Without the passphrase the backup cannot be used.
 
 **Logs:** `journalctl -u kedgeops-server` and `journalctl -u kedgeops-agent`.
 
-**Upgrade:** run the install command again. It replaces the programs and keeps your configuration and data.
-Then `systemctl restart kedgeops-server` (or `kedgeops-agent`). Back up first.
+**Upgrade:** install the new package with `apt install ./<package>.deb` (the service restarts by itself), or run
+the installer script again and then `systemctl restart kedgeops-server` (or `kedgeops-agent`). Your configuration
+and data are kept. Back up first.
 
 ## 7. Uninstall
 
-On an agent:
+Installed from the packages:
+
+    sudo apt remove kedgeops-agent      # stops the service, removes the programs, keeps configuration and data
+    sudo apt purge kedgeops-agent       # also removes /etc/kedgeops and /var/lib/kedgeops
+
+    sudo apt remove kedgeops-server
+    sudo apt purge kedgeops-server      # DELETES the server data: database, keys, passphrase file, service user
+
+**`purge` on the server destroys the certificate authority and the history of every host, and cannot be
+undone. Back up `/var/lib/kedgeops-server` and the passphrase first if you might need them.** Remove the agents
+first if they will not be used with another server.
+
+Installed with the script, on an agent:
 
     systemctl disable --now kedgeops-agent
     rm -f /etc/systemd/system/kedgeops-agent.service /usr/local/bin/kedgeops-agent
@@ -186,15 +215,13 @@ On an agent:
     nft delete table inet kedgeops 2>/dev/null
     systemctl daemon-reload
 
-On the server:
+and on the server:
 
     systemctl disable --now kedgeops-server
     rm -f /etc/systemd/system/kedgeops-server.service /usr/local/bin/kedgeops-server /usr/local/bin/kedgeops
     rm -rf /var/lib/kedgeops-server /etc/kedgeops-server /etc/sysusers.d/kedgeops-server.conf /usr/local/share/doc/kedgeops
     userdel kedgeops-server
     systemctl daemon-reload
-
-Revoke the host in the console first if the server will stay in use.
 
 ## Limits you should know about
 
