@@ -147,8 +147,12 @@ Set the **Console address** on that page if you want each alert to contain a lin
 
 **Certificates.** Agent certificates last one year and renew themselves 30 days before expiry. An agent that
 stayed off for more than a year must be enrolled again. The server certificate is replaced with
-`runuser -u kedgeops-server -- kedgeops-server renew-cert -data /var/lib/kedgeops-server`; the running server
-picks it up without a restart, and agents are not affected. The server logs a warning in the last 30 days.
+
+    runuser -u kedgeops-server -- env KEDGEOPS_KEY_PASSPHRASE="$(cat /etc/kedgeops-server/passphrase)" \
+        kedgeops-server renew-cert -data /var/lib/kedgeops-server
+
+The running server picks the new certificate up without a restart, and agents are not affected. The server
+logs a warning during the last 30 days.
 
 **Remove a host.**
 
@@ -178,14 +182,15 @@ On an agent:
 
     systemctl disable --now kedgeops-agent
     rm -f /etc/systemd/system/kedgeops-agent.service /usr/local/bin/kedgeops-agent
-    rm -rf /etc/kedgeops /var/lib/kedgeops
+    rm -rf /etc/kedgeops /var/lib/kedgeops /usr/local/share/doc/kedgeops
     nft delete table inet kedgeops 2>/dev/null
+    systemctl daemon-reload
 
 On the server:
 
     systemctl disable --now kedgeops-server
     rm -f /etc/systemd/system/kedgeops-server.service /usr/local/bin/kedgeops-server /usr/local/bin/kedgeops
-    rm -rf /var/lib/kedgeops-server /etc/kedgeops-server /etc/sysusers.d/kedgeops-server.conf
+    rm -rf /var/lib/kedgeops-server /etc/kedgeops-server /etc/sysusers.d/kedgeops-server.conf /usr/local/share/doc/kedgeops
     userdel kedgeops-server
     systemctl daemon-reload
 
