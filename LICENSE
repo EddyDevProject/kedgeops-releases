@@ -1,0 +1,40 @@
+KedgeOps - Proprietary Software License
+
+Copyright (C) 2026 EddyDev. All rights reserved.
+
+1. Scope. "Software" means the KedgeOps binaries, configuration files and
+   documentation distributed by the copyright holder. The source code is not
+   distributed and remains a trade secret of the copyright holder.
+
+2. Licence grant. The copyright holder grants you a non-exclusive,
+   non-transferable, revocable licence to download, install and run the Software
+   on machines you own or administer, for your own internal business purposes.
+   You may make copies only as needed to install and back up the Software.
+
+3. Restrictions. You may not: (a) sell, rent, sublicense or redistribute the
+   Software; (b) reverse engineer, decompile or disassemble it, or try to
+   obtain its source code, except where the law gives that right regardless of
+   contract; (c) remove copyright or licence notices; (d) offer the Software, or
+   a service built on it, to third parties as a hosted or managed product
+   without a written agreement.
+
+4. Third-party components. The Software contains third-party components under
+   their own licences, listed in THIRD_PARTY_NOTICES.txt; those licences apply
+   to those components. The eBPF program source file egress.bpf.c is licensed
+   under GPL-2.0-only (the Linux kernel requires a GPL-compatible licence for
+   the helpers it uses) and is published with each release.
+
+5. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR
+   PURPOSE AND NON-INFRINGEMENT. It is a security aid and does not guarantee
+   that any attack is detected or stopped.
+
+6. Limitation of liability. To the extent the law allows, the copyright holder
+   is not liable for any indirect, incidental or consequential damages, or for
+   loss of data, profits or business, arising from the use of the Software.
+
+7. Termination. The licence ends automatically if you breach it. On
+   termination you must stop using the Software and delete all copies.
+
+8. Telemetry. The Software does not send data to the copyright holder. It talks
+   only to the control-plane server and the notification channels you configure.
