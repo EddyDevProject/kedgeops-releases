@@ -232,6 +232,18 @@ the server, as root; the sessions opened with the old password end at once and t
     runuser -u kedgeops-server -- env KEDGEOPS_ADMIN_PASSWORD='<new password>' \
         kedgeops-server passwd -data /var/lib/kedgeops-server
 
+**Two-factor sign-in.** With it on, the console asks for a 6-digit code from an authenticator app (Google
+Authenticator, Authy, 1Password, Aegis...) after the password. Open *Two-factor*, scan the QR code, type the code
+the app shows, and save the eight recovery codes that appear: they are shown once and each works one time. To turn
+it off, the same page asks for the password and a code. Each code can be used once, so wait for the next one if
+the console refuses a code you just used. If you lose the phone and the recovery codes, turn it off from the
+server, as root, and set it up again:
+
+    runuser -u kedgeops-server -- kedgeops-server 2fa-off -data /var/lib/kedgeops-server
+
+If the server passphrase is changed while two-factor is on, the console refuses to sign in (it cannot read the
+secret) and says so; run the same command. Backups include the two-factor settings.
+
 **Back up the server.** The backup holds the keys of the certificate authority and the database. It can be
 made while the server runs:
 
