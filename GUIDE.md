@@ -22,20 +22,36 @@ KedgeOps does not use AI: every decision follows fixed rules. It sends nothing t
 
 ## 1. Install the files
 
-**Debian and Ubuntu packages (recommended).** Download the packages from the
-[latest release](https://github.com/EddyDevProject/kedgeops-releases/releases/latest) and install them with
-apt, which also pulls in the dependencies:
+**Debian and Ubuntu, from the apt repository (recommended).** Add the repository once; after that `apt`
+installs and updates KedgeOps like any other package.
 
-    # on the server
-    sudo apt install ./kedgeops-server_<version>_amd64.deb
-    # on every machine to protect
-    sudo apt install ./kedgeops-agent_<version>_amd64.deb
+    sudo curl -fsSL https://raw.githubusercontent.com/EddyDevProject/kedgeops-releases/gh-pages/kedgeops.gpg \
+        -o /usr/share/keyrings/kedgeops.gpg
+    gpg --show-keys /usr/share/keyrings/kedgeops.gpg      # must show the fingerprint below
+    sudo tee /etc/apt/sources.list.d/kedgeops.sources <<'EOF'
+    Types: deb
+    URIs: https://raw.githubusercontent.com/EddyDevProject/kedgeops-releases/gh-pages
+    Suites: stable
+    Components: main
+    Signed-By: /usr/share/keyrings/kedgeops.gpg
+    EOF
+    sudo apt update
+    sudo apt install kedgeops-server      # on the server
+    sudo apt install kedgeops-agent       # on every machine to protect
 
-To check the download first, also fetch `SHA256SUMS` and `SHA256SUMS.sig` and follow the verification steps in
-the [README](README.md). The packages install the programs, the systemd services (disabled until you enable
-them), the service user and, for the agent, the configuration file `/etc/kedgeops/kedgeops.yaml`. A package
-upgrade keeps your changes to that file. Use `sudo apt remove` to remove the programs and keep data, and
-`sudo apt purge` to remove everything (see *Uninstall*).
+Signing key fingerprint: `DCB3 ECC5 0668 AE44 9F7F  6D25 8C88 D38D 4D0B F6C9`. Check it against this page
+before you trust the repository. apt refuses any index or package that is not signed by this key.
+
+**Debian and Ubuntu, from a downloaded file.** Download the `.deb` files from the
+[latest release](https://github.com/EddyDevProject/kedgeops-releases/releases/latest) and run
+`sudo apt install ./kedgeops-server_<version>_amd64.deb` (and the agent the same way). To check the download
+first, also fetch `SHA256SUMS` and `SHA256SUMS.sig` and follow the verification steps in the
+[README](README.md).
+
+Either way the packages install the programs, the systemd services (disabled until you enable them), the
+service user and, for the agent, the configuration file `/etc/kedgeops/kedgeops.yaml`. A package upgrade keeps
+your changes to that file. Use `sudo apt remove` to remove the programs and keep data, and `sudo apt purge` to
+remove everything (see *Uninstall*).
 
 **Other Linux systems with systemd.** The installer script does the same without apt:
 
@@ -189,8 +205,8 @@ passphrase. Without the passphrase the backup cannot be used.
 
 **Logs:** `journalctl -u kedgeops-server` and `journalctl -u kedgeops-agent`.
 
-**Upgrade:** install the new package with `apt install ./<package>.deb` (the service restarts by itself), or run
-the installer script again and then `systemctl restart kedgeops-server` (or `kedgeops-agent`). Your configuration
+**Upgrade:** with the apt repository, `sudo apt update && sudo apt install --only-upgrade kedgeops-server kedgeops-agent`
+(the service restarts by itself). With a downloaded file, `apt install ./<package>.deb`. With the script, run it again and then `systemctl restart kedgeops-server` (or `kedgeops-agent`). Your configuration
 and data are kept. Back up first.
 
 ## 7. Uninstall

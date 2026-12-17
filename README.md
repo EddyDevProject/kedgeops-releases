@@ -8,9 +8,9 @@ Supported: Linux x86_64 (Ubuntu 22.04+, Debian 12+) with systemd. Egress control
 
 ## Install
 
-On Debian and Ubuntu, download `kedgeops-agent_<version>_amd64.deb` (every machine) and
-`kedgeops-server_<version>_amd64.deb` (the server) from the [latest release](../../releases/latest) and run
-`sudo apt install ./<file>.deb`. On other systemd systems, use the script:
+On Debian and Ubuntu, use the signed apt repository described in the [user guide](GUIDE.md) (or download the
+`.deb` files from the [latest release](../../releases/latest) and run `sudo apt install ./<file>.deb`).
+On other systemd systems, use the script:
 
     curl -fsSL https://github.com/EddyDevProject/kedgeops-releases/releases/latest/download/install.sh | sudo sh
 
