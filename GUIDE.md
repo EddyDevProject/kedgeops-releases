@@ -225,8 +225,46 @@ logs a warning during the last 30 days.
 The server stops accepting that host and hides it from the console; its history stays. A brake already applied
 on that host stays until its agent is stopped or removed.
 
-**Back up** `/var/lib/kedgeops-server` (stop the server or copy the database with SQLite's backup tool) and the
-passphrase. Without the passphrase the backup cannot be used.
+**Operator password.** In the console, open *Password*, enter the current password and the new one (12
+characters or more). Changing it signs everyone out, including you. If you have lost it, set a new one from
+the server, as root; the sessions opened with the old password end at once and the server keeps running:
+
+    runuser -u kedgeops-server -- env KEDGEOPS_ADMIN_PASSWORD='<new password>' \
+        kedgeops-server passwd -data /var/lib/kedgeops-server
+
+**Back up the server.** The backup holds the keys of the certificate authority and the database. It can be
+made while the server runs:
+
+    runuser -u kedgeops-server -- kedgeops-server backup -data /var/lib/kedgeops-server -out /var/backups/kedgeops.tar.gz
+
+The file is private (mode 600). The **passphrase is not inside it** and the backup cannot be used without it:
+keep the passphrase somewhere else, safe, and keep both. Do this regularly and before every upgrade.
+
+**Restore.** On the server machine, with the package installed. The restore goes into an empty data directory
+and refuses to overwrite existing data, so move the old one away first. Run it as root, then give the files
+back to the service user:
+
+    systemctl stop kedgeops-server
+    mv /var/lib/kedgeops-server /var/lib/kedgeops-server.old
+    kedgeops-server restore -data /var/lib/kedgeops-server -in /var/backups/kedgeops.tar.gz
+    chown -R kedgeops-server:kedgeops-server /var/lib/kedgeops-server
+    systemctl start kedgeops-server
+
+The file `/etc/kedgeops-server/passphrase` must hold the same passphrase as when the backup was made. Agents
+keep working: they trust the same certificate authority. Delete `/var/lib/kedgeops-server.old` when you are
+sure the restored server is right.
+
+**Old data.** Once a day the server deletes incidents closed more than 365 days ago, together with old command
+records, expired enrolment tokens and old baseline versions (the newest three stay). Open incidents are never
+deleted. To keep a different period, override the start command with `systemctl edit kedgeops-server`
+(`0` keeps everything):
+
+    [Service]
+    ExecStart=
+    ExecStart=/usr/bin/kedgeops-server serve -data /var/lib/kedgeops-server -listen :8443 -retention-days 730
+
+(use `/usr/local/bin` if you installed with the script). The database file does not shrink when data is
+deleted; the freed space is reused. Each agent also drops delivered events older than 30 days by itself.
 
 **Useful agent commands** (as root):
 
@@ -251,7 +289,7 @@ Installed from the packages:
     sudo apt purge kedgeops-server      # DELETES the server data: database, keys, passphrase file, service user
 
 **`purge` on the server destroys the certificate authority and the history of every host, and cannot be
-undone. Back up `/var/lib/kedgeops-server` and the passphrase first if you might need them.** Remove the agents
+undone. Make a backup (see *Maintenance*) and keep the passphrase first if you might need them.** Remove the agents
 first if they will not be used with another server.
 
 Installed with the script, on an agent:
