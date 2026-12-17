@@ -17,6 +17,25 @@ MD5sum: 99da7137b469625dc3a4073af1dbc507
 SHA1: 4999eff11583725fa756528a21f63fe2c183b83f
 SHA256: a00dc2e3ecf82caf0d93410692465137eac8c83a84d094ef8ee3871ed9a1c755
 
+Package: kedgeops-agent
+Version: 0.1.3-1
+Architecture: amd64
+Maintainer: EddyDev <me@eddydev.xyz>
+Installed-Size: 13696
+Depends: systemd, nftables
+Section: admin
+Priority: optional
+Homepage: https://github.com/EddyDevProject/kedgeops-releases
+Description: KedgeOps agent: configuration drift detection and egress control
+ Watches ports, firewall, SSH keys and files of a Linux machine and reports to a
+ KedgeOps server. In PROTECT mode it slows suspicious outbound traffic.
+ Enable the service after reading the user guide: it needs enrolment first.
+Filename: pool/main/kedgeops-agent_0.1.3-1_amd64.deb
+Size: 4611764
+MD5sum: 1871eeef39164db053dc6533b18c3258
+SHA1: ef5e354a44c53c15998d31213082028b5c90bc82
+SHA256: 99b92442ebaf152d797dd67903554d50c225e3f41b0a9b9cd7007bd9790edd0f
+
 Package: kedgeops-server
 Version: 0.1.2-1
 Architecture: amd64
@@ -34,3 +53,21 @@ Size: 4952088
 MD5sum: baa784ccb94f540aa99012bdd45b8bae
 SHA1: a6ac0a26ce74a9cb783c004d0b331039a9eab588
 SHA256: c1acede8e0643cde507d12b5b0b208635b537837442158ac031070ff97a8cee3
+
+Package: kedgeops-server
+Version: 0.1.3-1
+Architecture: amd64
+Maintainer: EddyDev <me@eddydev.xyz>
+Installed-Size: 14983
+Depends: systemd
+Section: admin
+Priority: optional
+Homepage: https://github.com/EddyDevProject/kedgeops-releases
+Description: KedgeOps server: control plane and web console
+ Receives the reports of the agents, keeps the history and serves the console and
+ the notifications. One server handles up to about 100 hosts.
+Filename: pool/main/kedgeops-server_0.1.3-1_amd64.deb
+Size: 5050098
+MD5sum: 0865b7fd1fc660b12f8a2572cd7fc1d8
+SHA1: ca67ebdae2406661544f93de88ade6a3be69ebd4
+SHA256: de46726b15a2a1a8d01058c13078d64d2aa0229d8d6cd9fc4ec6cfaaea240173
