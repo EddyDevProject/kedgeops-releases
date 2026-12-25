@@ -34,7 +34,7 @@ h1 em{font-style:normal;color:var(--ok)}
 section{padding:3rem 0;border-top:1px solid var(--line)}
 h2{font-size:1.5rem;margin:0 0 .4rem;letter-spacing:-.01em}
 .sub{color:var(--dim);margin:0 0 1.8rem}
-.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1.25rem}
 .card h3{margin:.1rem 0 .4rem;font-size:1.02rem}
 .card p{margin:0;color:var(--dim);font-size:.94rem}
@@ -73,15 +73,16 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--dim);fon
       <a class="btn primary" href="#install">Install</a>
       <a class="btn" href="https://github.com/EddyDevProject/kedgeops-releases/releases/latest">Download latest</a>
     </div>
-    <span class="pill">Latest <b>v0.1.8</b> · Debian 12+ and Ubuntu 22.04+ · x86_64 · systemd</span>
+    <span class="pill">Latest <b>v0.2.0</b> · Debian 12+ and Ubuntu 22.04+ · x86_64 · systemd</span>
   </header>
 
   <section id="what">
     <h2>What it does</h2>
-    <p class="sub">Three jobs, done the same way every time.</p>
+    <p class="sub">Four jobs, done the same way every time.</p>
     <div class="grid">
       <div class="card"><h3><span class="dot"></span>Drift</h3><p>Learns what is normal on a host: listening ports, SSH keys, sudoers, firewall rules, key files. Tells you the moment something changes, and which package upgrade explains it.</p></div>
       <div class="card"><h3><span class="dot"></span>Egress guard</h3><p>Sees which program sends data where. Learns first, then in protect mode brakes a surge to 10&nbsp;KB/s within a fraction of a second, until a person decides.</p></div>
+      <div class="card"><h3><span class="dot"></span>Asset inventory</h3><p>Lists the packages, services, containers and runtimes on every host, and keeps the list current. Export it as a CycloneDX SBOM. It stays on your server.</p></div>
       <div class="card"><h3><span class="dot"></span>One console</h3><p>Fleet, incidents, approve or release in one click. Signed commands, mutual TLS, a second sign-in factor, and alerts to Telegram, webhook or email.</p></div>
     </div>
   </section>
@@ -111,7 +112,17 @@ sudo apt install kedgeops-agent     # on every machine to protect</pre>
     <p class="sub">What changed in each release.</p>
     <ol class="log">
       <li>
-        <h3>v0.1.8 <span class="tag">LATEST</span><time datetime="2026-12-25">25 Dec 2026</time></h3>
+        <h3>v0.2.0 <span class="tag">LATEST</span><time datetime="2026-12-25">25 Dec 2026</time></h3>
+        <ul>
+          <li>Asset inventory: packages, services, Docker containers and runtimes of every host, refreshed daily and after package changes. Incidents show the package or service involved.</li>
+          <li>SBOM export in CycloneDX 1.5 format.</li>
+          <li>The fleet shows how long a host has been learning and when it is ready to review. Enabling PROTECT is still your decision.</li>
+          <li>Revoke a host from the console.</li>
+          <li>History of notifications: what was sent, what failed and why.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>v0.1.8<time datetime="2026-12-25">25 Dec 2026</time></h3>
         <ul><li>Fix: when the machine starts before its network, the agent now completes its emergency allow list by itself. Before, with a server set by name, egress brakes could stay off until the agent was restarted.</li></ul>
       </li>
       <li>

@@ -5,33 +5,33 @@ Origin: KedgeOps
 Label: KedgeOps
 Suite: stable
 Codename: stable
-Date: Fri, 25 Dec 2026 04:02:10 GMT
+Date: Fri, 25 Dec 2026 04:21:16 GMT
 Architectures: amd64
 Components: main
 Description: KedgeOps packages
 MD5Sum:
- 8dce67ae82465d9ad89d183c6c5aa636     7234 main/binary-amd64/Packages
- fd3819d181cee9c9f9e786c8f92b9504     1658 main/binary-amd64/Packages.gz
+ f5f40baa3da957dabdb8793cc57fcdb1     7234 main/binary-amd64/Packages
+ ab12725b80949062d63c442558e38790     1662 main/binary-amd64/Packages.gz
 SHA1:
- 4f81d5287f355099f81ccc5d859380b4a6b59499     7234 main/binary-amd64/Packages
- 8a663ab1afb54bd5f6afae810b120b4f02654d09     1658 main/binary-amd64/Packages.gz
+ c3873ab0df024b700f2b36a6822d2425644d3237     7234 main/binary-amd64/Packages
+ 159942ce508e3f948a7fab1ba63684ddf22ddcb8     1662 main/binary-amd64/Packages.gz
 SHA256:
- 5520e8d51bb38f44604e6c12ea59fcdd897273e786700bbd42e82cf83c289437     7234 main/binary-amd64/Packages
- 6b97af2170afea68984c326757da6a9f44b771528084672744f3485fd7e10acd     1658 main/binary-amd64/Packages.gz
+ 2f51e40064c42650a485621a48ac5510dd40dab26836b696797f4b607385f529     7234 main/binary-amd64/Packages
+ 21d53137f3fcfcac34b24148f59b696eca7768d3a514de1624b142f55596c281     1662 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQJDBAEBCAAtFiEE3LPsxQZorkSff20ljIjTjU0L9skFAmst6sIPHG1lQGVkZHlk
-ZXYueHl6AAoJEIyI041NC/bJlv8P/0lXLzD3QT4MnTVrZmBGouQvX9wNYOXRwKAm
-PcLXfmX8TrfJ9TIvuvdbmhjCwak0iK10kKxmlAaKLDSbeeYb5I7mf95CGnZyB0PN
-/IbFdQxSwAViYeLT1ulLHYd/9ukt2ayZ9PglmUqMdf6g8KD7t3O771JmmzPKBMuW
-37mSoTN+/zjzc2trisa6rDZ1FUJbEu2yjztGdKPJhbZ7PzgLMILmFGgoVxTxtS25
-KVtGXywMqB9a+ni0u+7HdPs+3Or4CzMRH62IH4eqiEM1maNzOtWwn3lKwcheAsCZ
-ujMu8spqxEjavfw0R7eZiq7vv/szLg/0BmiefLLUu0dzZoxkpCUg2O3XiKqt5xVB
-qchvxw/QaCuMSYLxK59zu/01RiSF3gYry96KchvetnAxjBprXpYLlmNcLbCErun9
-rfzN+9AkCTJ4qTas1nmnyGM46acGBgWPn31hX8s3JNMCvAg1idminSEJFyFptuWZ
-g3TUmK3TxokK2DUksnSbYBTpRBMavQ4JSOepTdTZf0CZzTco8h45WoTezBh/dasz
-ZjA84LMvThV1LyLddby3X3aJz6IONIdtSbzcJYKq3JVToSxzAQQefIKb1zUcM3PS
-H0E7WJhDU9weVKxGAoiV2n0biYrMb6oEifSBQ6Y1appGlLMnhbeqwvPk3YceVk/d
-hpAk7fQ5
-=UstZ
+iQJDBAEBCAAtFiEE3LPsxQZorkSff20ljIjTjU0L9skFAmst7zwPHG1lQGVkZHlk
+ZXYueHl6AAoJEIyI041NC/bJFxUQAJ9TFcZEjhwhRPpYYtqrZ7+Lr2SBxkn1CiPA
+PNq66f4jNqaY+W+hp5bwDDQZntgwXxkN4YaY9O9PbqambYOg6OzCUO+s+WXqKvLm
+q1fPfTMuH1jamp69qhfgz/dszzNNOkL53OQIydSjkzFRqf4HH2b2uqpXuzBh5VDH
+U2ApphCtmif/saHdzRRiR79BK8II2g3lRdrc6LeOpqgSvVwaTYR+CQmZBzcWZo/0
+JXZm5moVVDblJyE2KqusntQATSmGf7Z5z/ByXNamG4ZkJYlCJ9NWdS9uZjL32iF8
+TneMthnUSkMF1qeExiNdw7ZnMaF1hrwm+UQfvysrYsD9nVw/0Z+yTzz5Oq/rd2aa
+wLhf34AWVQ6VgRS3bR19gsM951j65L/hnWMDro86rxichA8dN0P6KQl0DH0N/8h5
+0tYPJ5bYVfSakIFbfOCxjlwMb+ypNijNHpjyZm+JSSws6IFEOoUxJJPQi1XJCfkQ
+IQIrBpMK1CCpc3sBO+OnjuZKHCfG3CezuGorKG/jTHspqCcEHyPKMLRw8LmMysm1
+dtCy+OEDltZEw0g4NUUYNjZvg4D1X67XVewsigsDcQ7anmI7HBtrXZRDSwkiEX3M
++DU4XPawEdZv5a16AVFVUp3vmJ+T+fpDWHZh7y9D3rFR8TVOi9lYXlvmFjYVEVgU
+I8JKZjgG
+=ekGk
 -----END PGP SIGNATURE-----
