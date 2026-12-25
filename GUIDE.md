@@ -165,14 +165,19 @@ For each open incident you decide:
 
 A brake never expires by itself: a person has to decide.
 
-**Host page** shows the baseline (ports, SSH keys, firewall, watched files), the egress whitelist and the
-active brakes.
+**Host page** shows the baseline (ports, SSH keys, firewall, watched files), the egress whitelist, the
+active brakes and the asset inventory.
 
 ### Egress: LEARNING and PROTECT
 
 Every host starts in **LEARNING**: the agent observes which programs talk to which destinations and only
-raises alerts. The switch to PROTECT is never automatic. After a few days (a week is a good start), open the host, *Egress whitelist*, **review the list** and
+raises alerts. The fleet shows how far it has got ("day 3 of 7") and then **ready to review**. That is only a
+reminder: the switch to PROTECT is never automatic. Open the host, *Egress whitelist*, **review the list** and
 untick anything you do not recognise, then press *Approve selected and enable PROTECT*.
+
+The period is `learning_days`, under `egress:` in `/etc/kedgeops/kedgeops.yaml` (7 by default; restart the agent
+after a change). Make it long enough to include traffic that happens rarely, such as a monthly backup. It starts again
+from day 1 when a host goes back to LEARNING.
 
 In **PROTECT**, traffic to approved destinations flows normally. Traffic to unknown destinations has a small
 allowance; beyond it, the flow is slowed to 10 KB/s and an incident appears. Backup tools (restic, borg, rsync,
@@ -181,6 +186,37 @@ Remote administration (Tailscale, DNS, the gateway and SSH replies) is never slo
 yourself out.
 
 You can go back to LEARNING at any time from the host page.
+
+### Asset inventory
+
+The *Asset inventory* tab of a host lists what is installed and running on it:
+
+- packages, with a search box;
+- systemd services, whether they start at boot and whether they run now;
+- the programs that services run, with the package each one comes from. "no package" means that no Debian package
+  contains that file: normal for software installed by hand, worth a look otherwise;
+- Docker containers: name, image, state and ports;
+- language runtimes and OpenSSL, with their versions.
+
+The agent sends it shortly after it starts, once a day and after packages change. *Refresh* asks for a new one, which
+arrives within a minute. If a part could not be read, the page says which. Incidents also show the package or service
+involved, when it is known; this does not change their score.
+
+The agent only reads: it runs none of the programs it finds. Of a container it never collects environment variables,
+commands, labels or mounts, where secrets are often kept. The inventory goes to your server and nowhere else.
+
+**Download SBOM** saves the inventory as a CycloneDX 1.5 JSON file (software bill of materials), a format that
+vulnerability scanners and asset management tools can read. KedgeOps itself does not look for known vulnerabilities.
+
+The inventory is on by default. To change it, add this section to `/etc/kedgeops/kedgeops.yaml` and restart the agent
+(the values shown are the defaults):
+
+    inventory:
+      enabled: true
+      interval: 24h         # at least 1h
+      docker_socket: ""     # empty: found by itself; "none": leave containers out; or an absolute path
+
+`kedgeops-agent inventory`, as root, prints the same information on the machine (`-json` for the full data).
 
 ### Updates and reboots
 
@@ -197,6 +233,8 @@ text for Slack, Mattermost and Discord) and **email** (SMTP). For each channel y
 the alert types (drift, outbound traffic, host unreachable) and the hosts.
 
 - Use *Send test* after creating a channel.
+- *History* lists every attempt of the last 90 days: sent, failed and to be tried again, or given up after six
+  attempts, with the reason.
 - Only new incidents are sent. Alerts that arrive close together are grouped into one message, at most one every 30 seconds per
   channel.
 - Secrets (bot token, webhook URL, SMTP password) are stored encrypted and never shown again. A signed webhook
@@ -219,13 +257,15 @@ stayed off for more than a year must be enrolled again. The server certificate i
 The running server picks the new certificate up without a restart, and agents are not affected. The server
 logs a warning during the last 30 days.
 
-**Remove a host.**
+**Remove a host.** On the machine, `apt purge kedgeops-agent` removes the agent, its data and any brake in place. Then
+open the host in the console, *Revoke this host* at the bottom of the page, and type its name to confirm. From the server:
 
     runuser -u kedgeops-server -- kedgeops-server hosts  -data /var/lib/kedgeops-server
     runuser -u kedgeops-server -- kedgeops-server revoke -data /var/lib/kedgeops-server <id or hostname>
 
-The server stops accepting that host and hides it from the console; its history stays. A brake already applied
-on that host stays until its agent is stopped or removed.
+The server stops accepting that host at once and removes it from the fleet. This cannot be undone: to bring the machine
+back, enrol it again. Its past incidents stay under *Incidents*, *All*. If you revoke a host without removing its agent,
+the agent keeps running and a brake already applied stays.
 
 **Operator password.** In the console, open *Password*, enter the current password and the new one (12
 characters or more). Changing it signs everyone out, including you. If you have lost it, set a new one from
@@ -269,7 +309,7 @@ keep working: they trust the same certificate authority. Delete `/var/lib/kedgeo
 sure the restored server is right.
 
 **Old data.** Once a day the server deletes incidents closed more than 365 days ago, together with old command
-records, expired enrolment tokens and old baseline versions (the newest three stay). Open incidents are never
+records, expired enrolment tokens and old baseline versions (the newest three stay). The history of notifications goes back 90 days. Open incidents are never
 deleted. To keep a different period, override the start command with `systemctl edit kedgeops-server`
 (`0` keeps everything):
 
@@ -283,6 +323,7 @@ deleted; the freed space is reused. Each agent also drops delivered events older
 **Useful agent commands** (as root):
 
     kedgeops-agent diff             # what differs from the baseline now (exit status 2 if anything)
+    kedgeops-agent inventory        # packages, services, containers and runtimes on this machine
     kedgeops-agent egress list      # mode, braked flows, learned destinations
     kedgeops-agent egress release <id>
 
@@ -290,7 +331,7 @@ deleted; the freed space is reused. Each agent also drops delivered events older
 
 **Upgrade:** with the apt repository, `sudo apt update && sudo apt install --only-upgrade kedgeops-server kedgeops-agent`
 (the service restarts by itself). With a downloaded file, `apt install ./<package>.deb`. With the script, run it again and then `systemctl restart kedgeops-server` (or `kedgeops-agent`). Your configuration
-and data are kept. Back up first.
+and data are kept. Back up first, and update the server before the agents.
 
 ## 7. Uninstall
 

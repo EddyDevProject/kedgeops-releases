@@ -1,7 +1,7 @@
 # KedgeOps
 
 Deterministic, no-AI security for Linux servers: configuration drift detection, egress control with
-automatic braking, and a central console. This repository only publishes the signed binaries;
+automatic braking, asset inventory with SBOM export, and a central console. This repository only publishes the signed binaries;
 KedgeOps is proprietary software (see [LICENSE](LICENSE)).
 
 Supported: Linux x86_64 (Ubuntu 22.04+, Debian 12+) with systemd. Egress control works on
