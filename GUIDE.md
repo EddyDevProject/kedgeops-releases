@@ -47,8 +47,10 @@ console within a minute, in LEARNING mode. The details, and what to do with the 
 
 - Linux x86_64 with systemd: Ubuntu 22.04+ or Debian 12+.
 - Root access on every machine.
-- Egress control needs a kernel with eBPF and BTF, and does not work inside unprivileged containers (LXC).
-  Drift detection works everywhere.
+- Egress control uses eBPF where the kernel allows it. Elsewhere, as inside unprivileged LXC containers, the
+  agent counts traffic with nftables on its own. There, a program that runs for less than a second may be shown
+  as *unknown*, and on hosts with a kernel older than 6.11 a brake may apply to the destination for the whole
+  container instead of a single service.
 - The agents must reach the server on TCP port 8443.
 
 ## 1. Install the files
@@ -169,7 +171,7 @@ active brakes.
 ### Egress: LEARNING and PROTECT
 
 Every host starts in **LEARNING**: the agent observes which programs talk to which destinations and only
-raises alerts. After a few days (7 by default), open the host, *Egress whitelist*, **review the list** and
+raises alerts. The switch to PROTECT is never automatic. After a few days (a week is a good start), open the host, *Egress whitelist*, **review the list** and
 untick anything you do not recognise, then press *Approve selected and enable PROTECT*.
 
 In **PROTECT**, traffic to approved destinations flows normally. Traffic to unknown destinations has a small
