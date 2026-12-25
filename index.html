@@ -73,7 +73,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--dim);fon
       <a class="btn primary" href="#install">Install</a>
       <a class="btn" href="https://github.com/EddyDevProject/kedgeops-releases/releases/latest">Download latest</a>
     </div>
-    <span class="pill">Latest <b>v0.1.6</b> · Debian 12+ and Ubuntu 22.04+ · x86_64 · systemd</span>
+    <span class="pill">Latest <b>v0.1.7</b> · Debian 12+ and Ubuntu 22.04+ · x86_64 · systemd</span>
   </header>
 
   <section id="what">
@@ -111,7 +111,11 @@ sudo apt install kedgeops-agent     # on every machine to protect</pre>
     <p class="sub">What changed in each release.</p>
     <ol class="log">
       <li>
-        <h3>v0.1.6 <span class="tag">LATEST</span><time datetime="2026-12-25">25 Dec 2026</time></h3>
+        <h3>v0.1.7 <span class="tag">LATEST</span><time datetime="2026-12-25">25 Dec 2026</time></h3>
+        <ul><li>Fix: a zombie process on the machine no longer stops the agent from enrolling or from checking the listening ports.</li></ul>
+      </li>
+      <li>
+        <h3>v0.1.6<time datetime="2026-12-25">25 Dec 2026</time></h3>
         <ul>
           <li>The egress guard now works inside unprivileged LXC containers, with nothing to configure. Where eBPF is not allowed, the agent counts traffic with nftables.</li>
           <li>The console has a logo.</li>
