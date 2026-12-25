@@ -73,7 +73,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--dim);fon
       <a class="btn primary" href="#install">Install</a>
       <a class="btn" href="https://github.com/EddyDevProject/kedgeops-releases/releases/latest">Download latest</a>
     </div>
-    <span class="pill">Latest <b>v0.1.5</b> · Debian 12+ and Ubuntu 22.04+ · x86_64 · systemd</span>
+    <span class="pill">Latest <b>v0.1.6</b> · Debian 12+ and Ubuntu 22.04+ · x86_64 · systemd</span>
   </header>
 
   <section id="what">
@@ -111,7 +111,14 @@ sudo apt install kedgeops-agent     # on every machine to protect</pre>
     <p class="sub">What changed in each release.</p>
     <ol class="log">
       <li>
-        <h3>v0.1.5 <span class="tag">LATEST</span><time datetime="2026-12-17">17 Dec 2026</time></h3>
+        <h3>v0.1.6 <span class="tag">LATEST</span><time datetime="2026-12-25">25 Dec 2026</time></h3>
+        <ul>
+          <li>The egress guard now works inside unprivileged LXC containers, with nothing to configure. Where eBPF is not allowed, the agent counts traffic with nftables.</li>
+          <li>The console has a logo.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>v0.1.5<time datetime="2026-12-17">17 Dec 2026</time></h3>
         <ul>
           <li>Second sign-in factor for the console: a 6-digit code from an authenticator app, plus eight one-time recovery codes.</li>
           <li>If the server passphrase changes while it is on, the console refuses to sign in instead of falling back to the password alone.</li>

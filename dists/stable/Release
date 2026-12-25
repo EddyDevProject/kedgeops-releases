@@ -2,16 +2,16 @@ Origin: KedgeOps
 Label: KedgeOps
 Suite: stable
 Codename: stable
-Date: Thu, 17 Dec 2026 14:20:39 GMT
+Date: Fri, 25 Dec 2026 03:14:17 GMT
 Architectures: amd64
 Components: main
 Description: KedgeOps packages
 MD5Sum:
- ea8743d926f2682b9febccd362bbfe51     5787 main/binary-amd64/Packages
- 592ae9d1a744e8395e2f8064fd9b2f16     1445 main/binary-amd64/Packages.gz
+ f78bbfc195f135ff974fe56c45ee0935     7234 main/binary-amd64/Packages
+ 521c9b7dd462e1df88e2b4bc3d3d257d     1661 main/binary-amd64/Packages.gz
 SHA1:
- 46f31fc8439c448d62a66285caa3ff2dfc0b07eb     5787 main/binary-amd64/Packages
- 40339b61dd1efc2560acf300ff65a908f4ad788e     1445 main/binary-amd64/Packages.gz
+ 2df659feca65f65548728197f2175985ecced7af     7234 main/binary-amd64/Packages
+ 446070018eb959c3f534ae00946c31c6843f3276     1661 main/binary-amd64/Packages.gz
 SHA256:
- 0b0eb1376614d6de89b1619b9ae2d36c995ea8dd61f45740c9118e43e2e45ae7     5787 main/binary-amd64/Packages
- 89e7371b5aa04498540193e58a23feb0e9ef58c711120a88e19eed67a434a620     1445 main/binary-amd64/Packages.gz
+ 13de63a8124f1322671ebf31e0bd08d05ceb382b8ff373c46537a067247148b7     7234 main/binary-amd64/Packages
+ 0e08dd46fdcc6258cf004bb4fd2001eb97483561f47148eaac8df2b1fbd72bed     1661 main/binary-amd64/Packages.gz
